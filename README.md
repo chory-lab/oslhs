@@ -7,55 +7,95 @@ and every machine-specific value lives in one configuration folder per machine.
 
 # Quick start — mobile app robot control
 
-**Requirements:** Git, uv, access to the Festo dependency repositories, and a configured Festo robot.
+**Requirements:** Git, uv, access to the Festo dependency repositories, and a configured Festo robot (or use the simulator below).
 
 No shakers, plate reader, enclosure-cover accessory, pumps, scale or camera are required.
 
 ### 1. Install
 
-```sh
+In PowerShell:
+
+```powershell
 git clone https://github.com/chory-lab/oslhs
 cd oslhs
+$env:GIT_LFS_SKIP_SMUDGE = "1"
 uv sync --extra gateway --extra webserver
 ```
 
+The `GIT_LFS_SKIP_SMUDGE` setting prevents installation failures caused by missing documentation assets in the Festo PGVA repository.
+
 ### 2. Configure your robot
 
-Copy `examples/duke/` to a new folder called `my-rig`.
+Create a copy of the example robot configuration:
 
-In `my-rig/festo-config.json`, configure your robot's device IP addresses and axis limits.
+```powershell
+Copy-Item -Path examples/duke -Destination my-rig -Recurse
+```
 
-In `my-rig/rig.toml`, configure the gateway address and set `lock_shakers = false` under `[autocal]` if your machine has no shakers.
+Open the hardware configuration:
 
-Do not use the Duke machine's measured tool offsets or deck waypoints for physical moves.
+```powershell
+notepad my-rig/festo-config.json
+```
+
+Configure your robot's device IP addresses and axis limits. Save and close the file.
+
+Open the rig configuration:
+
+```powershell
+notepad my-rig/rig.toml
+```
+
+Configure the gateway address and set `lock_shakers = false` under the existing `[autocal]` section if your machine has no shakers. Save and close the file.
+
+Do not use the Duke machine's measured tool offsets or deck waypoints for physical moves. Configure these values for your own robot.
 
 ### 3. Start the robot gateway
 
-In a terminal:
+In the same PowerShell terminal, from the `oslhs` directory:
 
-```sh
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
 uv run --extra gateway --extra webserver application-server --config my-rig/festo-config.json --gantry-name gantry --pipettor-name pipettor --gripper-name gripper --port 50051
 ```
 
+Leave this terminal running.
+
 ### 4. Start the mobile app
 
-In a second terminal:
+Open a second PowerShell terminal and navigate to the cloned `oslhs` directory.
 
-```sh
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
 uv run --extra gateway --extra webserver oslhs-jog --rig my-rig/rig.toml
 ```
 
 Open the URL printed in the terminal on your phone. Your phone and computer must be on the same network.
 
-Ensure the robot is referenced, its diagnostics report that the axes are ready, and the deck is clear before jogging. Use a trusted laboratory network: the app has no authentication.
+Alternatively, to find your computer's IP address, run:
+
+```powershell
+ipconfig
+```
+
+Locate the IPv4 address of your active network adapter and navigate to `http://<computer-ip-address>:8420` on your phone.
+
+If the interface is inaccessible, check that your computer's firewall allows inbound connections on TCP port `8420`.
+
+Ensure the robot is referenced, its diagnostics report that the axes are ready, all applicable safety interlocks are functional, and the deck is clear before jogging. Use a trusted laboratory network: the app has no authentication.
 
 ### Try without a robot
 
-To launch the same interface against a simulated robot:
+After completing step 1, skip steps 2–4 and launch the same interface against a simulated robot:
 
-```sh
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
 uv run --extra gateway --extra webserver oslhs-demo-sim jog
 ```
+
+Open the URL printed in the terminal, or navigate to `http://localhost:8420` on your computer.
+
+The simulator automatically starts the simulated gateway and mobile browser interface. No physical hardware or robot-specific configuration is required.
 
 ## Other demo scripts
 | Command | What it does |
