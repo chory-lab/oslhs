@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Dashboard</title>
+<style>
+:root {
+  --bg: #f4f5f7; --panel: #ffffff; --ink: #1b1f24; --muted: #66707a; --line: #e2e5e9;
+  --ok: #1f8a4c; --warn: #b7791f; --bad: #c0392b; --accent: #2f6fdf;
+  --c-x: #2f6fdf; --c-y: #d9822b; --c-zp: #1f8a4c; --c-zg: #8e44ad; --c-tq: #c0392b;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216; --panel: #171b21; --ink: #e6e9ed; --muted: #8b95a1; --line: #262c34;
+    --ok: #3ccf7a; --warn: #e3a948; --bad: #ff6b5e; --accent: #6aa0ff;
+    --c-x: #6aa0ff; --c-y: #f0a35c; --c-zp: #3ccf7a; --c-zg: #c08ae6; --c-tq: #ff6b5e;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1216; --panel: #171b21; --ink: #e6e9ed; --muted: #8b95a1; --line: #262c34;
+  --ok: #3ccf7a; --warn: #e3a948; --bad: #ff6b5e; --accent: #6aa0ff;
+  --c-x: #6aa0ff; --c-y: #f0a35c; --c-zp: #3ccf7a; --c-zg: #c08ae6; --c-tq: #ff6b5e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 16px;
+  border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+header h1 { font-size: 17px; margin: 0 8px 0 0; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 9px; border-radius: 99px;
+  border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+#clock { margin-left: auto; font-family: var(--mono); color: var(--muted); font-size: 12px; }
+main { display: grid; gap: 12px; padding: 12px 16px 24px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+@media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); } }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px;
+  display: flex; align-items: center; gap: 8px; }
+section h2 .right { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.col { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.video { position: relative; background: #000; border-radius: 6px; overflow: hidden; aspect-ratio: 5 / 4; }
+.video img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.video .msg[hidden] { display: none; }
+.video .msg { position: absolute; inset: 0; display: grid; place-items: center; color: #bbb; font-size: 13px; padding: 16px;
+  text-align: center; }
+button, select { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); cursor: pointer; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+td.num, th.num { text-align: right; font-family: var(--mono); }
+.scroll { overflow-x: auto; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .muted { color: var(--muted); }
+.mono { font-family: var(--mono); }
+.verdict { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.verdict .big { font-size: 20px; font-weight: 650; }
+.chans { display: flex; gap: 4px; }
+.chans span { width: 26px; height: 26px; border-radius: 5px; display: grid; place-items: center; font-size: 11px;
+  font-family: var(--mono); border: 1px solid var(--line); }
+.chans span.t { background: var(--bad); color: #fff; border-color: var(--bad); }
+.chans span.e { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.thumbs { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; }
+.thumbs a img { height: 72px; border-radius: 4px; border: 1px solid var(--line); display: block; }
+.lastcheck img { width: 100%; border-radius: 6px; border: 1px solid var(--line); margin-top: 8px; display: block; }
+canvas { width: 100%; height: 150px; display: block; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.log { font-family: var(--mono); font-size: 11.5px; max-height: 230px; overflow-y: auto; margin: 0; padding: 0;
+  list-style: none; }
+.log li { padding: 3px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); }
+pre.status { font-size: 11px; white-space: pre-wrap; max-height: 160px; overflow: auto; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Robot Dashboard</h1>
+  <span class="pill"><span class="dot" id="d-server"></span>gRPC server</span>
+  <span class="pill"><span class="dot" id="d-rec"></span><span id="t-rec">recorder</span></span>
+  <span class="pill"><span class="dot" id="d-cam"></span><span id="t-cam">camera</span></span>
+  <span class="pill"><span class="dot" id="d-head"></span><span id="t-head">head</span></span>
+  <span id="clock"></span>
+</header>
+
+<main>
+  <div class="col">
+    <section>
+      <h2>Camera <span class="right"><label class="muted"><input type="checkbox" id="raw"> raw</label></span></h2>
+      <div class="video"><img id="video" alt="camera stream"><div class="msg" id="video-msg">connecting to the camera
+        service…</div></div>
+    </section>
+    <section class="lastcheck">
+      <h2>Latest tip check <span class="right muted" id="lc-time"></span></h2>
+      <div class="verdict">
+        <span class="big" id="lc-verdict">–</span>
+        <span class="muted" id="lc-detail"></span>
+        <span class="chans" id="lc-chans"></span>
+      </div>
+      <img id="lc-img" alt="annotated tip check frame" hidden>
+    </section>
+  </div>
+
+  <div class="col">
+    <section>
+      <h2>Axes <span class="right muted mono" id="ax-db"></span></h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Axis</th><th class="num">Position</th><th class="num">Target</th><th>State</th>
+          <th>Last move</th></tr></thead>
+        <tbody id="axes"></tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2>ZP torque (Nm) <span class="right"><select id="window">
+        <option value="30">30 s</option><option value="60" selected>60 s</option>
+        <option value="300">5 min</option><option value="900">15 min</option></select></span></h2>
+      <canvas id="c-torque"></canvas>
+    </section>
+    <section>
+      <h2>Positions (mm)</h2>
+      <canvas id="c-pos"></canvas>
+      <div class="legend"><span><i style="background:var(--c-x)"></i>X</span><span><i style="background:var(--c-y)"></i>Y</span>
+        <span><i style="background:var(--c-zp)"></i>ZP</span><span><i style="background:var(--c-zg)"></i>ZG</span></div>
+    </section>
+  </div>
+
+  <section style="grid-column: 1 / -1">
+    <h2>Run <span class="right muted mono" id="run-name"></span></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Time</th><th>Rack</th><th>Col</th><th>Seated</th><th class="num">Deepest ZP</th>
+        <th class="num">Push s</th><th class="num">Peak Nm</th><th>Fault</th><th>Server</th></tr></thead>
+      <tbody id="pickups"></tbody>
+    </table></div>
+    <h2 style="margin-top:14px">Ejects</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>After #</th><th>Time</th><th>Rack</th><th>Col</th><th>Server</th><th>Camera check</th>
+        <th>Next descent blocked</th></tr></thead>
+      <tbody id="ejects"></tbody>
+    </table></div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <div class="col">
+    <section>
+      <h2>Action log <span class="right muted">blackbox.md</span></h2>
+      <ul class="log" id="actions"></ul>
+    </section>
+    <section>
+      <h2>Server errors <span class="right muted">pipettor.log</span></h2>
+      <ul class="log" id="errors"></ul>
+    </section>
+  </div>
+  <div class="col">
+    <section>
+      <h2>Tips</h2>
+      <dl class="kv">
+        <dt>On the head</dt><dd id="tq-current">–</dd>
+        <dt>Used columns</dt><dd id="tq-used">–</dd>
+        <dt>Camera region</dt><dd id="tc-roi">–</dd>
+        <dt>Channels</dt><dd id="tc-ch">–</dd>
+        <dt>Calibrated</dt><dd id="tc-cal">–</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Pipettor <span class="right"><button id="pip-btn">Read pipettor status</button></span></h2>
+      <div class="muted" style="font-size:12px">On demand only: a Modbus read of the PGVA / VAEM on the server.</div>
+      <pre class="status mono" id="pip-out"></pre>
+    </section>
+  </div>
+</main>
+
+<script>
+const CAM = `${location.protocol}//${location.hostname}:8000`;
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d = 3) => v === null || v === undefined || v === "" ? "–" : (+v).toFixed(d);
+const hhmmss = t => new Date(t * 1000).toLocaleTimeString([], { hour12: false });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function get(url, opts) { const r = await fetch(url, opts); if (!r.ok) throw new Error(r.status); return r.json(); }
+function dot(id, cls) { $(id).className = "dot " + cls; }
+
+// ---------- camera video ----------
+// MJPEG <img>: load events are unreliable for multipart streams, so "playing" = the image has a size
+let videoStarted = 0;
+function startVideo() {
+  videoStarted = Date.now();
+  $("video").src = `${CAM}/stream.mjpg?t=${videoStarted}${$("raw").checked ? "&raw=1" : ""}`;
+}
+function videoPlaying() { return $("video").naturalWidth > 0; }
+$("video").onload = () => { $("video-msg").hidden = true; };
+$("video").onerror = () => { $("video-msg").hidden = false;
+  $("video-msg").textContent = `no video from ${CAM}/stream.mjpg — retrying`; setTimeout(startVideo, 3000); };
+$("raw").onchange = startVideo;
+setInterval(() => { if (videoPlaying()) $("video-msg").hidden = true; }, 500);
+startVideo();
+
+// ---------- axes ----------
+async function pollAxes() {
+  try {
+    const a = await get("/api/axes");
+    dot("d-server", a.server_up ? "ok" : "bad");
+    $("ax-db").textContent = a.db;
+    const ages = Object.values(a.axes).map(x => x.age_s);
+    const age = Math.min(...ages);
+    dot("d-rec", age < 5 ? "ok" : "warn");
+    $("t-rec").textContent = `recorder ${age < 5 ? "live" : Math.round(age) + " s old"}`;
+    $("axes").innerHTML = ["X", "Y", "ZP", "ZG"].filter(k => a.axes[k]).map(k => {
+      const x = a.axes[k], op = x.last_op;
+      const state = x.fault ? `<span class="bad">fault ${x.fault_code}</span>`
+        : !x.enabled ? `<span class="warn">disabled</span>`
+        : !x.referenced ? `<span class="warn">not referenced</span>`
+        : `<span class="ok">ready</span>` + (x.warning ? ` <span class="warn">warn ${x.warn_code}</span>` : "")
+          + (x.vel_raw ? ` <span class="muted">moving</span>` : "");
+      const last = op ? `${op.kind} → ${fmt(op.target, 2)} <span class="${op.result === "ok" ? "muted" : "bad"}">${esc(op.result)}</span>`
+        + ` <span class="muted">${op.t_start ? hhmmss(op.t_start) : ""}</span>` : "–";
+      return `<tr><td><b>${k}</b></td><td class="num">${fmt(x.pos)}</td><td class="num">${fmt(x.target)}</td>`
+        + `<td>${state}</td><td>${last}</td></tr>`;
+    }).join("");
+  } catch (e) { dot("d-server", "bad"); dot("d-rec", "bad"); $("t-rec").textContent = "recorder unavailable"; }
+}
+
+// ---------- charts ----------
+function chart(canvas, lines, t0, t1, opts = {}) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const g = canvas.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  const L = 44, R = 8, T = 8, B = 18;
+  let lo = Infinity, hi = -Infinity;
+  for (const l of lines) for (const [, v] of l.pts) if (v !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (!isFinite(lo)) { g.fillStyle = css("--muted"); g.font = "12px system-ui"; g.fillText("no samples in this window", L, h / 2); return; }
+  if (hi - lo < (opts.minSpan || 1e-6)) { const m = (hi + lo) / 2, s = (opts.minSpan || 1) / 2; lo = m - s; hi = m + s; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const X = t => L + (t - t0) / (t1 - t0) * (w - L - R), Y = v => T + (hi - v) / (hi - lo) * (h - T - B);
+  g.strokeStyle = css("--line"); g.fillStyle = css("--muted"); g.font = "11px system-ui"; g.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const v = lo + (hi - lo) * i / 3, y = Y(v);
+    g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke();
+    g.fillText(v.toFixed(Math.abs(hi - lo) < 1 ? 3 : 1), 2, y + 4);
+  }
+  g.fillText(`-${Math.round(t1 - t0)} s`, L, h - 4); g.fillText("now", w - R - 22, h - 4);
+  for (const l of lines) {
+    g.strokeStyle = css(l.color); g.lineWidth = 1.6; g.beginPath(); let started = false;
+    for (const [t, v] of l.pts) { if (v === null) continue; const x = X(t), y = Y(v);
+      started ? g.lineTo(x, y) : g.moveTo(x, y); started = true; }
+    g.stroke();
+  }
+}
+async function pollSeries() {
+  try {
+    const win = +$("window").value, s = await get(`/api/series?window=${win}`);
+    const t1 = s.t_now, t0 = t1 - win;
+    chart($("c-torque"), [{ color: "--c-tq", pts: s.torque }], t0, t1, { minSpan: 0.05 });
+    chart($("c-pos"), [["X", "--c-x"], ["Y", "--c-y"], ["ZP", "--c-zp"], ["ZG", "--c-zg"]]
+      .map(([k, c]) => ({ color: c, pts: s.pos[k] || [] })), t0, t1, { minSpan: 5 });
+  } catch (e) { /* recorder unavailable: the axes poll shows it */ }
+}
+$("window").onchange = pollSeries;
+
+// ---------- camera service + latest tip check ----------
+let lastCheckTs = null;
+async function pollCamera() {
+  try {
+    const c = await get("/api/camera");
+    if (!c.up) { dot("d-cam", "bad"); $("t-cam").textContent = "camera service down"; return; }
+    const s = c.status;
+    dot("d-cam", s.connected ? "ok" : "warn");
+    $("t-cam").textContent = s.connected ? `camera ${s.width}×${s.height} · ${s.fps} fps` : `camera: ${s.error || "not connected"}`;
+    if (s.connected && !videoPlaying() && Date.now() - videoStarted > 10000) startVideo();   // camera came back
+    const t = c.tips || {};
+    $("tc-roi").textContent = t.roi ? t.roi.map(v => v.toFixed(3)).join(", ") : "not set";
+    $("tc-ch").textContent = t.channels ?? "–";
+    const refs = t.references || {};
+    $("tc-cal").innerHTML = refs.tips && refs.empty ? `<span class="ok">tips on + tips off</span>`
+      : `<span class="warn">${refs.tips ? "tips on only" : refs.empty ? "tips off only" : "no references"}</span>`;
+    const r = c.last_check;
+    if (r && r.timestamp !== lastCheckTs) {
+      lastCheckTs = r.timestamp;
+      const stuck = (r.channels || []).filter(ch => ch.present).map(ch => ch.channel);
+      const tips = r.present || stuck.length;
+      $("lc-verdict").innerHTML = tips ? `<span class="bad">TIPS</span>` : `<span class="ok">NO TIPS</span>`;
+      $("lc-detail").textContent = `confidence ${(r.confidence * 100).toFixed(0)} % · score ${r.score}`
+        + (r.calibrated ? "" : " · uncalibrated") + (stuck.length ? ` · channel ${stuck.join(", ")}` : "");
+      $("lc-chans").innerHTML = (r.channels || []).map(ch =>
+        `<span class="${ch.present ? "t" : "e"}" title="channel ${ch.channel}: ${(ch.confidence * 100).toFixed(0)} %">${ch.channel}</span>`).join("");
+      $("lc-time").textContent = hhmmss(r.timestamp);
+      $("lc-img").src = `/camera/tips-last.jpg?t=${r.timestamp}`; $("lc-img").hidden = false;
+    }
+  } catch (e) { dot("d-cam", "bad"); $("t-cam").textContent = "camera service unreachable"; }
+}
+
+// ---------- run, tips, logs ----------
+async function pollRun() {
+  try {
+    const r = await get("/api/run");
+    if (!r.run) { $("run-name").textContent = "no runs"; return; }
+    $("run-name").textContent = `${r.run} · ${r.seated}/${r.pickups_n} seated`;
+    $("pickups").innerHTML = r.pickups.map(p => `<tr><td>${esc(p.n)}</td><td>${esc(p.time)}</td><td>${esc(p.rack)}</td>`
+      + `<td>${esc(p.col)}</td><td class="${p.seated === "True" ? "ok" : "bad"}">${p.seated === "True" ? "yes" : "no"}</td>`
+      + `<td class="num">${fmt(p.deepest_zp)}</td><td class="num">${fmt(p.push_s, 2)}</td>`
+      + `<td class="num">${fmt(p.push_peak_nm, 4)}</td><td>${esc(p.fault)}</td><td class="muted">${esc(p.server_message)}</td></tr>`
+    ).join("") || `<tr><td colspan="10" class="muted">no pickups yet</td></tr>`;
+    $("ejects").innerHTML = r.ejects.map(e => {
+      const tc = e.tip_check || "", cls = tc.startsWith("empty") ? (tc === "empty" ? "ok" : "warn") : tc ? "bad" : "muted";
+      return `<tr><td>${esc(e.after_n)}</td><td>${esc(e.time)}</td><td>${esc(e.rack)}</td><td>${esc(e.col)}</td>`
+        + `<td class="muted">${esc(e.message)}</td><td class="${cls}">${esc(tc || "–")}</td>`
+        + `<td class="${e.next_descent_blocked === "True" ? "bad" : "muted"}">${esc(e.next_descent_blocked || "–")}</td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="muted">no ejects yet</td></tr>`;
+    $("thumbs").innerHTML = r.tipchecks.map(n => { const u = `/run-file/${encodeURIComponent(r.run)}/tipcheck/${encodeURIComponent(n)}`;
+      return `<a href="${u}" target="_blank" title="${esc(n)}"><img src="${u}" alt="${esc(n)}"></a>`; }).join("");
+  } catch (e) { $("run-name").textContent = "run data unavailable"; }
+  try {
+    const q = await get("/api/tipqueue");
+    const cur = q.current ? `rack ${q.current[0]} col ${q.current[1]}` : null;
+    $("tq-current").innerHTML = cur ? `<span class="warn">${cur}</span>` : `<span class="ok">none</span>`;
+    $("tq-used").textContent = q.used ? `${q.used.length}` : "–";
+    dot("d-head", cur ? "warn" : "ok"); $("t-head").textContent = cur ? `tips on: ${cur}` : "head empty (tip queue)";
+  } catch (e) { /* keep last */ }
+  try {
+    const l = await get("/api/log");
+    $("actions").innerHTML = l.actions.map(a => `<li>${esc(a.replace(/`/g, "").replace(/\*\*/g, ""))}</li>`).join("");
+    $("errors").innerHTML = l.server_errors.map(a => `<li class="bad">${esc(a)}</li>`).join("")
+      || `<li class="muted">no recent errors</li>`;
+  } catch (e) { /* keep last */ }
+}
+
+$("pip-btn").onclick = async () => {
+  $("pip-out").textContent = "reading…";
+  try { const r = await get("/api/pipettor/status", { method: "POST" });
+    $("pip-out").textContent = r.ok ? r.status : `error: ${r.error}`; }
+  catch (e) { $("pip-out").textContent = `error: ${e}`; }
+};
+
+setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString([], { hour12: false }); }, 1000);
+setInterval(pollAxes, 1000); setInterval(pollSeries, 2000); setInterval(pollCamera, 2000); setInterval(pollRun, 5000);
+pollAxes(); pollSeries(); pollCamera(); pollRun();
+window.addEventListener("resize", pollSeries);
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+{
+ "tip_set": 7,
+ "source": "calibration.sqlite v_aspirates (adaptive runs, incl. reference shots)",
+ "form": "OT_ms = slope(n)*V_uL + intercept(n); slope(n)=m_coeff*n+b_offset; same for intercept",
+ "valid_n_open": "6-8 (data); n<6 extrapolated",
+ "pressures": {
+  "-20": {
+   "linear": {
+    "n_aspirates": 81,
+    "cv_rmse_total_uL": 26.0,
+    "resid_sd_total_uL": 21.0,
+    "g_per_closed_channel": 0.482,
+    "aspirate_slope_coefficients": {
+     "0": {
+      "m_coeff": 0.035063892,
+      "b_offset": 2.453125381
+     },
+     "1": {
+      "m_coeff": 0.1509516,
+      "b_offset": 4.543020057
+     },
+     "2": {
+      "m_coeff": 0.035864465,
+      "b_offset": 2.478155931
+     },
+     "3": {
+      "m_coeff": 0.032474484,
+      "b_offset": 2.369692527
+     },
+     "4": {
+      "m_coeff": 0.03734107,
+      "b_offset": 2.523439506
+     },
+     "5": {
+      "m_coeff": 0.037388187,
+      "b_offset": 2.524866201
+     },
+     "6": {
+      "m_coeff": 0.041633114,
+      "b_offset": 2.649099374
+     },
+     "7": {
+      "m_coeff": 0.041740374,
+      "b_offset": 2.652134242
+     }
+    },
+    "aspirate_intercept_coefficients": {
+     "0": {
+      "m_coeff": -0.222471956,
+      "b_offset": -15.564490046
+     },
+     "1": {
+      "m_coeff": 0.688117075,
+      "b_offset": 20.709483476
+     },
+     "2": {
+      "m_coeff": 0.214413798,
+      "b_offset": 14.815523556
+     },
+     "3": {
+      "m_coeff": 0.257166485,
+      "b_offset": 18.765671387
+     },
+     "4": {
+      "m_coeff": -0.438714236,
+      "b_offset": -29.647485872
+     },
+     "5": {
+      "m_coeff": 0.362367113,
+      "b_offset": 24.471057535
+     },
+     "6": {
+      "m_coeff": 0.62778811,
+      "b_offset": 39.945920942
+     },
+     "7": {
+      "m_coeff": -0.580109146,
+      "b_offset": -36.859452083
+     }
+    }
+   },
+   "linear, through origin": {
+    "n_aspirates": 81,
+    "cv_rmse_total_uL": 25.7,
+    "resid_sd_total_uL": 22.8,
+    "g_per_closed_channel": 0.462,
+    "aspirate_slope_coefficients": {
+     "0": {
+      "m_coeff": 0.03398415,
+      "b_offset": 2.472993644
+     },
+     "1": {
+      "m_coeff": 0.148438635,
+      "b_offset": 4.627030593
+     },
+     "2": {
+      "m_coeff": 0.035049505,
+      "b_offset": 2.50770171
+     },
+     "3": {
+      "m_coeff": 0.033234719,
+      "b_offset": 2.4481808
+     },
+     "4": {
+      "m_coeff": 0.035163711,
+      "b_offset": 2.511384167
+     },
+     "5": {
+      "m_coeff": 0.038223619,
+      "b_offset": 2.607447863
+     },
+     "6": {
+      "m_coeff": 0.042022789,
+      "b_offset": 2.720356848
+     },
+     "7": {
+      "m_coeff": 0.038116075,
+      "b_offset": 2.604153084
+     }
+    },
+    "aspirate_intercept_coefficients": {
+     "0": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "1": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "2": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "3": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "4": {
+      "m_coeff": -0.0,
+      "b_offset": -0.0
+     },
+     "5": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "6": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "7": {
+      "m_coeff": -0.0,
+      "b_offset": -0.0
+     }
+    }
+   },
+   "quadratic_cv_rmse_total_uL": 25.6
+  },
+  "-50": {
+   "linear": {
+    "n_aspirates": 81,
+    "cv_rmse_total_uL": 23.4,
+    "resid_sd_total_uL": 19.0,
+    "g_per_closed_channel": 0.959,
+    "aspirate_slope_coefficients": {
+     "0": {
+      "m_coeff": 0.016931706,
+      "b_offset": 1.21025751
+     },
+     "1": {
+      "m_coeff": 0.061638566,
+      "b_offset": 2.104008038
+     },
+     "2": {
+      "m_coeff": 0.021628944,
+      "b_offset": 1.350436688
+     },
+     "3": {
+      "m_coeff": 0.018993354,
+      "b_offset": 1.274405259
+     },
+     "4": {
+      "m_coeff": 0.021153348,
+      "b_offset": 1.337161074
+     },
+     "5": {
+      "m_coeff": 0.020280385,
+      "b_offset": 1.31230036
+     },
+     "6": {
+      "m_coeff": 0.021522913,
+      "b_offset": 1.34749293
+     },
+     "7": {
+      "m_coeff": 0.020334398,
+      "b_offset": 1.313857679
+     }
+    },
+    "aspirate_intercept_coefficients": {
+     "0": {
+      "m_coeff": 0.025361246,
+      "b_offset": 1.812790712
+     },
+     "1": {
+      "m_coeff": 0.077823449,
+      "b_offset": 2.656472608
+     },
+     "2": {
+      "m_coeff": -0.199052241,
+      "b_offset": -12.428135729
+     },
+     "3": {
+      "m_coeff": -0.017620656,
+      "b_offset": -1.18230073
+     },
+     "4": {
+      "m_coeff": 0.036730511,
+      "b_offset": 2.321836273
+     },
+     "5": {
+      "m_coeff": -0.013417384,
+      "b_offset": -0.868210245
+     },
+     "6": {
+      "m_coeff": 0.127993454,
+      "b_offset": 8.013333153
+     },
+     "7": {
+      "m_coeff": 0.112308467,
+      "b_offset": 7.256538493
+     }
+    }
+   },
+   "linear, through origin": {
+    "n_aspirates": 81,
+    "cv_rmse_total_uL": 21.9,
+    "resid_sd_total_uL": 19.3,
+    "g_per_closed_channel": 1.017,
+    "aspirate_slope_coefficients": {
+     "0": {
+      "m_coeff": 0.018135923,
+      "b_offset": 1.208245206
+     },
+     "1": {
+      "m_coeff": 0.064853872,
+      "b_offset": 2.071118194
+     },
+     "2": {
+      "m_coeff": 0.022320606,
+      "b_offset": 1.325016393
+     },
+     "3": {
+      "m_coeff": 0.020040885,
+      "b_offset": 1.263287639
+     },
+     "4": {
+      "m_coeff": 0.022924852,
+      "b_offset": 1.340704092
+     },
+     "5": {
+      "m_coeff": 0.021523378,
+      "b_offset": 1.303901305
+     },
+     "6": {
+      "m_coeff": 0.023653807,
+      "b_offset": 1.359283442
+     },
+     "7": {
+      "m_coeff": 0.02223769,
+      "b_offset": 1.322842765
+     }
+    },
+    "aspirate_intercept_coefficients": {
+     "0": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "1": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "2": {
+      "m_coeff": -0.0,
+      "b_offset": -0.0
+     },
+     "3": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "4": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "5": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "6": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     },
+     "7": {
+      "m_coeff": 0.0,
+      "b_offset": 0.0
+     }
+    }
+   },
+   "quadratic_cv_rmse_total_uL": 21.8
+  }
+ }
+}

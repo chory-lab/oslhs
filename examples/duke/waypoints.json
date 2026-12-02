@@ -1,0 +1,258 @@
+{
+ "_about": "Deck waypoints of the Duke rig (layout TB, exported from log.db 2026-12-01). Machine coordinates in mm (X, Y, ZP, ZG). EXAMPLE ONLY: every machine must jog and record its own (README, Calibration).",
+ "layout": "TB",
+ "waypoints": {
+  "carry.back": {
+   "X": 420.039,
+   "Y": 368.541,
+   "ZG": 0.0
+  },
+  "carry.forward": {
+   "X": 420.039,
+   "Y": 328.311,
+   "ZG": 0.0
+  },
+  "deep0.col0.pipette": {
+   "X": 104.14,
+   "Y": 128.42,
+   "ZP": 49.995
+  },
+  "deep0.col11.pipette": {
+   "X": 202.99,
+   "Y": 128.42,
+   "ZP": 49.995
+  },
+  "deep0.cover.grip": {
+   "X": 33.131,
+   "Y": 130.43,
+   "ZG": 33.0
+  },
+  "deep0.cover.grip_stacked": {
+   "X": 33.131,
+   "Y": 130.43,
+   "ZG": 25.0
+  },
+  "deep0.cover.release": {
+   "X": 33.131,
+   "Y": 130.43,
+   "ZG": 24.0
+  },
+  "deep1.col0.pipette": {
+   "X": 253.0,
+   "Y": 128.42,
+   "ZP": 49.995
+  },
+  "deep1.col11.pipette": {
+   "X": 353.019,
+   "Y": 128.42,
+   "ZP": 44.996
+  },
+  "deep1.cover.grip": {
+   "X": 183.04,
+   "Y": 130.431,
+   "ZG": 33.0
+  },
+  "deep1.cover.grip_stacked": {
+   "X": 183.04,
+   "Y": 130.431,
+   "ZG": 25.0
+  },
+  "deep1.cover.release": {
+   "X": 183.04,
+   "Y": 130.431,
+   "ZG": 24.0
+  },
+  "deep2.col0.pipette": {
+   "X": 104.139,
+   "Y": 248.721,
+   "ZP": 49.995
+  },
+  "deep2.col11.pipette": {
+   "X": 202.99,
+   "Y": 248.721,
+   "ZP": 49.995
+  },
+  "deep2.cover.grip": {
+   "X": 33.13,
+   "Y": 250.731,
+   "ZG": 33.0
+  },
+  "deep2.cover.grip_stacked": {
+   "X": 33.13,
+   "Y": 250.731,
+   "ZG": 25.0
+  },
+  "deep2.cover.release": {
+   "X": 33.13,
+   "Y": 250.731,
+   "ZG": 24.0
+  },
+  "deep3.col0.pipette": {
+   "X": 253.0,
+   "Y": 248.72,
+   "ZP": 49.995
+  },
+  "deep3.col11.pipette": {
+   "X": 353.019,
+   "Y": 248.72,
+   "ZP": 44.996
+  },
+  "deep3.cover.grip": {
+   "X": 183.04,
+   "Y": 250.731,
+   "ZG": 33.0
+  },
+  "deep3.cover.grip_stacked": {
+   "X": 183.04,
+   "Y": 250.731,
+   "ZG": 25.0
+  },
+  "deep3.cover.release": {
+   "X": 183.04,
+   "Y": 250.731,
+   "ZG": 24.0
+  },
+  "deep_depth": {
+   "X": 104.14,
+   "Y": 128.42,
+   "ZP": 68.84
+  },
+  "plateA.grip": {
+   "X": 165.969,
+   "Y": 249.65,
+   "ZG": 70.0
+  },
+  "reader.approach": {
+   "X": 486.87,
+   "Y": 332.841
+  },
+  "reader.lid.grip": {
+   "X": 486.87,
+   "Y": 339.681,
+   "ZG": 59.0
+  },
+  "reader.lid.lift": {
+   "X": 486.87,
+   "Y": 339.681,
+   "ZG": 39.0
+  },
+  "reader.lid.park": {
+   "X": 484.87,
+   "Y": 224.571,
+   "ZG": 100.0
+  },
+  "reader.lid.release": {
+   "X": 486.87,
+   "Y": 339.681,
+   "ZG": 60.0
+  },
+  "reader.plate.carry_in": {
+   "X": 486.57,
+   "Y": 332.841,
+   "ZG": 64.0
+  },
+  "reader.plate.exit": {
+   "X": 486.57,
+   "Y": 338.93,
+   "ZG": 77.0
+  },
+  "reader.plate.pick": {
+   "X": 486.57,
+   "Y": 338.93,
+   "ZG": 102.0
+  },
+  "reader.plate.release": {
+   "X": 487.859,
+   "Y": 340.46,
+   "ZG": 103.0
+  },
+  "reader.plate.release_station": {
+   "X": 486.57,
+   "Y": 338.93,
+   "ZG": 101.0
+  },
+  "reservoir.aspirate": {
+   "X": 359.489,
+   "Y": 305.909,
+   "ZP": 55.843
+  },
+  "shaker0.col0.pipette": {
+   "X": 104.744,
+   "Y": 369.75,
+   "ZP": 58.0
+  },
+  "shaker0.col11.pipette": {
+   "X": 203.743,
+   "Y": 369.75,
+   "ZP": 58.0
+  },
+  "shaker0.cover.grip": {
+   "X": 27.911,
+   "Y": 369.711,
+   "ZG": 62.0
+  },
+  "shaker0.plate.grip": {
+   "X": 27.911,
+   "Y": 369.711,
+   "ZG": 70.0
+  },
+  "shaker1.col0.pipette": {
+   "X": 254.473,
+   "Y": 369.75,
+   "ZP": 58.0
+  },
+  "shaker1.col11.pipette": {
+   "X": 353.472,
+   "Y": 369.75,
+   "ZP": 58.0
+  },
+  "shaker1.cover.grip": {
+   "X": 173.514,
+   "Y": 369.681,
+   "ZG": 62.0
+  },
+  "shaker1.plate.grip": {
+   "X": 177.639,
+   "Y": 369.711,
+   "ZG": 70.0
+  },
+  "shaker1.plate.path0": {
+   "X": 177.639,
+   "Y": 344.72,
+   "ZG": 15.0
+  },
+  "shaker1.plate.path1": {
+   "X": 177.639,
+   "Y": 364.73,
+   "ZG": 35.0
+  },
+  "shaker1.plate.path2": {
+   "X": 177.639,
+   "Y": 364.73,
+   "ZG": 45.0
+  },
+  "tips0.col0.seat": {
+   "X": 105.093,
+   "Y": 10.078,
+   "ZP": 96.996
+  },
+  "tips0.col11.seat": {
+   "X": 203.526,
+   "Y": 9.679,
+   "ZP": 91.76
+  },
+  "tips1.col0.seat": {
+   "X": 255.441,
+   "Y": 9.545,
+   "ZP": 94.992
+  },
+  "tips1.col11.seat": {
+   "X": 354.18,
+   "Y": 10.162,
+   "ZP": 93.992
+  },
+  "zp_tair_deep": {
+   "ZP": 20.0
+  }
+ }
+}

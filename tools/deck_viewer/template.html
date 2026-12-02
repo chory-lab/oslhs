@@ -1,0 +1,255 @@
+<title>OSLHS Deck Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: instrument viewer. 3D bed left, legend + checks right; stacks on phones. */
+:root {
+  --bg: #eef0ee; --panel: #f8f9f7; --ink: #1d2320; --muted: #5d6762; --rule: #cfd5d1;
+  --scene: #e4e8e5; --grid: #b9c2bc; --accent: #c2410c; --warn: #b45309; --warn-bg: #fdf3e2;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e3e8e4; --muted: #94a09a; --rule: #2c3430;
+  --scene: #161b18; --grid: #34403a; --accent: #fb923c; --warn: #fbbf24; --warn-bg: #2b2414; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e3e8e4; --muted: #94a09a; --rule: #2c3430;
+  --scene: #161b18; --grid: #34403a; --accent: #fb923c; --warn: #fbbf24; --warn-bg: #2b2414; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--display); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px; box-sizing: border-box; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 12px; }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+.sub { color: var(--muted); font-family: var(--mono); font-size: .78rem; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+#view { position: relative; height: min(72vh, 760px); min-height: 380px; border: 1px solid var(--rule);
+  background: var(--scene); border-radius: 6px; overflow: hidden; }
+#view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#tip { position: absolute; pointer-events: none; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; font-family: var(--mono); font-size: .72rem;
+  line-height: 1.45; white-space: pre; max-width: 300px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.hint { position: absolute; left: 10px; bottom: 8px; font-family: var(--mono); font-size: .7rem; color: var(--muted); }
+.views { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+button { font-family: var(--mono); font-size: .72rem; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 5px 9px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+aside { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+h2 { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+.layers label { display: grid; grid-template-columns: 18px 14px 1fr; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.sw { width: 14px; height: 10px; border-radius: 2px; border: 1px solid var(--rule); }
+.checks { display: flex; flex-direction: column; gap: 8px; }
+.check { background: var(--warn-bg); border-left: 3px solid var(--warn); padding: 7px 9px; border-radius: 3px; font-size: .84rem; line-height: 1.35; }
+.check b { font-weight: 600; }
+.check code, .mono { font-family: var(--mono); font-size: .74rem; }
+.note { font-size: .82rem; color: var(--muted); line-height: 1.45; }
+.axes { font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+</style>
+
+<header>
+  <h1>OSLHS deck model</h1>
+  <span class="sub">PLR world mm · setup_deck() + byonoy_station · jog session __SESSION__ · built __BUILT__</span>
+</header>
+
+<div class="wrap">
+  <div id="view">
+    <div class="views">
+      <button id="v-iso" type="button">3D</button>
+      <button id="v-top" type="button">Top</button>
+      <button id="v-front" type="button">Front</button>
+    </div>
+    <div id="tip" hidden></div>
+    <div class="hint">drag to orbit · right-drag to pan · scroll to zoom · hover for coordinates</div>
+  </div>
+
+  <aside>
+    <section>
+      <h2>Layers</h2>
+      <div class="layers" id="layers"></div>
+    </section>
+    <section>
+      <h2>Model vs jog</h2>
+      <div class="checks" id="checks"></div>
+    </section>
+    <section>
+      <h2>Reading it</h2>
+      <p class="note">Solid boxes are what <span class="mono">setup_deck()</span> builds. Spheres are jogged waypoints
+        at the tool tip (cyan pipettor, orange gripper; hollow = derived by Claude from the jog log). The red slab is
+        the gripper's reach while the carriage is in the guard's sub-enclosure border; the dashed line is the reader
+        approach line, past which the gripper stays at or below the lid-lift height.</p>
+      <p class="axes">X → right · Y → back · Z → up · origin = PLR deck zero</p>
+    </section>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const DATA = __DATA__;
+
+const KINDS = {
+  holder:    { label: "Plate / tip holders", color: "#8a948e", fill: false },
+  culture:   { label: "Culture plates (holders 7, 11)", color: "#16a34a" },
+  media:     { label: "Media deep-well plates", color: "#2563eb" },
+  lid:       { label: "Plate lids", color: "#94a3b8", opacity: .35 },
+  tiprack:   { label: "Tip racks (model)", color: "#d97706" },
+  washer:    { label: "Washers", color: "#0d9488" },
+  reader:    { label: "Byonoy reader", color: "#7c3aed" },
+  readerlid: { label: "Byonoy lid on reader", color: "#a78bfa", opacity: .45 },
+  park:      { label: "Byonoy lid park", color: "#a78bfa", opacity: .25 },
+  wpP:       { label: "Jogged: pipettor", color: "#06b6d4" },
+  wpG:       { label: "Jogged: gripper", color: "#ea580c" },
+  zones:     { label: "Guard border + approach line", color: "#dc2626" },
+};
+
+const view = document.getElementById("view");
+const tip = document.getElementById("tip");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 6000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445048, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(300, 900, 500); scene.add(sun);
+
+// PLR world (x right, y back, z up) -> three (x, z, -y)
+const P = (x, y, z) => new THREE.Vector3(x, z, -y);
+const groups = {}; Object.keys(KINDS).forEach(k => { groups[k] = new THREE.Group(); scene.add(groups[k]); });
+const pickables = [];
+
+function addBox(b) {
+  const k = KINDS[b.kind] || KINDS.holder;
+  const geo = new THREE.BoxGeometry(b.sx, b.sz, b.sy);
+  const c = P(b.x + b.sx / 2, b.y + b.sy / 2, b.z + b.sz / 2);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+    new THREE.LineBasicMaterial({ color: k.color, transparent: true, opacity: k.fill === false ? .55 : .95 }));
+  edges.position.copy(c);
+  const g = groups[b.kind] || groups.holder;
+  g.add(edges);
+  if (k.fill !== false) {
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: k.color, transparent: true,
+      opacity: k.opacity ?? .55, depthWrite: (k.opacity ?? .55) > .5 }));
+    m.position.copy(c); m.userData = { box: b }; g.add(m); pickables.push(m);
+  }
+}
+DATA.boxes.forEach(addBox);
+
+const sph = new THREE.SphereGeometry(4.2, 18, 12);
+DATA.waypoints.forEach(w => {
+  const kind = w.tool === "ZG" ? "wpG" : "wpP";
+  const m = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: KINDS[kind].color, wireframe: w.derived }));
+  m.position.copy(P(w.x, w.y, w.z)); m.userData = { wp: w }; groups[kind].add(m); pickables.push(m);
+  const stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(w.x, w.y, w.z), P(w.x, w.y, 0)]),
+    new THREE.LineDashedMaterial({ color: KINDS[kind].color, dashSize: 4, gapSize: 4, transparent: true, opacity: .45 }));
+  stem.computeLineDistances(); groups[kind].add(stem);
+});
+
+// guard zones (gripper reach) and reader approach line
+const Z = DATA.zones, ymin = -60, ymax = 420;
+if (Z.border) {
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(Z.border[1] - Z.border[0], 4, ymax - ymin),
+    new THREE.MeshBasicMaterial({ color: KINDS.zones.color, transparent: true, opacity: .14, depthWrite: false }));
+  slab.position.copy(P((Z.border[0] + Z.border[1]) / 2, (ymin + ymax) / 2, 1)); groups.zones.add(slab);
+}
+const apprX = Z.border ? Z.border[1] : 572;
+const appr = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(apprX, Z.approach_y, Z.ceiling_z), P(720, Z.approach_y, Z.ceiling_z)]),
+  new THREE.LineDashedMaterial({ color: KINDS.zones.color, dashSize: 6, gapSize: 4 }));
+appr.computeLineDistances(); groups.zones.add(appr);
+
+// floor grid at z = 0, 50 mm pitch
+let grid;
+function buildGrid() {
+  if (grid) scene.remove(grid);
+  grid = new THREE.GridHelper(900, 18, css("--grid"), css("--grid"));
+  grid.position.copy(P(330, 180, 0)); grid.material.transparent = true; grid.material.opacity = .6; scene.add(grid);
+  scene.background = new THREE.Color(css("--scene"));
+}
+buildGrid();
+new MutationObserver(buildGrid).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", buildGrid);
+
+// layers panel
+const layersEl = document.getElementById("layers");
+Object.entries(KINDS).forEach(([k, v]) => {
+  const id = "layer-" + k;
+  const lab = document.createElement("label");
+  lab.innerHTML = `<input type="checkbox" id="${id}" checked><span class="sw" style="background:${v.color}"></span><span>${v.label}</span>`;
+  lab.querySelector("input").addEventListener("change", e => { groups[k].visible = e.target.checked; });
+  layersEl.appendChild(lab);
+});
+
+// model vs jog checks, computed from the data
+const checks = [];
+const topBoxes = DATA.boxes.filter(b => !b.parent && !["holder", "park"].includes(b.kind));
+const ov = (a, b) => a.x < b.x + b.sx && b.x < a.x + a.sx && a.y < b.y + b.sy && b.y < a.y + a.sy &&
+  a.z < b.z + b.sz && b.z < a.z + a.sz;
+for (let i = 0; i < topBoxes.length; i++) for (let j = i + 1; j < topBoxes.length; j++)
+  if (ov(topBoxes[i], topBoxes[j])) checks.push(`<b>Overlap in the model:</b> <code>${topBoxes[i].name}</code> and <code>${topBoxes[j].name}</code>`);
+const tips = DATA.waypoints.filter(w => /tips\d/.test(w.label));
+const racks = DATA.boxes.filter(b => b.kind === "tiprack");
+if (tips.length && racks.length) {
+  const jy = tips.reduce((s, w) => s + w.y, 0) / tips.length;
+  const my = racks.map(r => r.y + r.sy).reduce((a, b) => Math.max(a, b));
+  checks.unshift(`<b>Tip racks moved:</b> jogged A-row tips sit at y ≈ ${jy.toFixed(0)} mm; the model racks end at y ${my.toFixed(0)} mm (FestoDeck calibration from 2026-10-28).`);
+}
+const cult = DATA.boxes.filter(b => b.kind === "culture");
+cult.forEach(c => {
+  const hit = tips.filter(w => w.x >= c.x && w.x <= c.x + c.sx && w.y >= c.y && w.y <= c.y + c.sy);
+  if (hit.length) checks.unshift(`<b>Culture plate on the new tip racks:</b> <code>${c.name}</code> covers ${hit.length} jogged tip waypoint(s).`);
+});
+document.getElementById("checks").innerHTML = checks.map(c => `<div class="check">${c}</div>`).join("") ||
+  `<p class="note">No overlaps found.</p>`;
+
+// hover
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+const f = v => v.toFixed(1);
+renderer.domElement.addEventListener("pointermove", e => {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(pickables.filter(o => o.parent.visible), false)[0];
+  if (!hit) { tip.hidden = true; return; }
+  const u = hit.object.userData;
+  if (u.box) {
+    const b = u.box;
+    tip.textContent = `${b.name}${b.parent ? "  (on " + b.parent + ")" : ""}\norigin  ${f(b.x)}, ${f(b.y)}, ${f(b.z)}\nsize    ${f(b.sx)} × ${f(b.sy)} × ${f(b.sz)}`;
+  } else {
+    const w = u.wp, m = w.m;
+    tip.textContent = `${w.label}${w.derived ? "  (derived)" : ""}\n${w.tool === "ZG" ? "gripper" : "pipettor"} tip  ${f(w.x)}, ${f(w.y)}, ${f(w.z)}\nmachine X ${m.X}  Y ${m.Y}  ZP ${m.ZP}  ZG ${m.ZG}`;
+  }
+  tip.hidden = false;
+  const x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+  tip.style.left = Math.min(x, r.width - tip.offsetWidth - 6) + "px";
+  tip.style.top = Math.min(y, r.height - tip.offsetHeight - 6) + "px";
+});
+renderer.domElement.addEventListener("pointerleave", () => { tip.hidden = true; });
+
+// views
+const target = P(340, 170, 40);
+function setView(kind) {
+  controls.target.copy(target);
+  if (kind === "top") camera.position.copy(P(340, 169, 1150));
+  else if (kind === "front") camera.position.copy(P(340, -900, 120));
+  else camera.position.copy(P(-120, -520, 620));
+  controls.update();
+}
+document.getElementById("v-iso").onclick = () => setView("iso");
+document.getElementById("v-top").onclick = () => setView("top");
+document.getElementById("v-front").onclick = () => setView("front");
+setView("iso");
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(view); resize();
+(function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+</script>

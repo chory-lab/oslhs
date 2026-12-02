@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Festo Jog</title>
+<style>
+  :root {
+    --bg: #111417;
+    --card: #1b1f24;
+    --border: #2a2f36;
+    --text: #e8eaed;
+    --text-dim: #8b9199;
+    --accent: #4da3ff;
+    --accent-text: #04101c;
+    --good: #3ecf6a;
+    --bad: #ff5c5c;
+    --warn: #ffb347;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --border: #dde1e6;
+      --text: #14181d;
+      --text-dim: #5c6470;
+      --accent: #1868d1;
+      --accent-text: #ffffff;
+      --good: #1f9d4c;
+      --bad: #d3392f;
+      --warn: #c97a12;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 12px;
+    padding-bottom: 48px;
+    user-select: none;
+  }
+  h1 { font-size: 18px; margin: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header { margin-bottom: 10px; }
+  .sub { font-size: 12px; color: var(--text-dim); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot.ok { background: var(--good); }
+  .dot.bad { background: var(--bad); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+    margin: 0 0 8px 0;
+  }
+
+  .coords { font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .coords-big { font-size: 22px; margin-bottom: 4px; }
+  .coords-small { font-size: 12px; color: var(--text-dim); }
+
+  button {
+    font: inherit;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+  }
+  button:active { transform: scale(0.96); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+  button.toggled { background: var(--good); color: #04140a; border-color: var(--good); }
+  button:disabled { opacity: 0.4; }
+
+  .steps { display: flex; gap: 6px; }
+  .steps button { flex: 1; padding: 8px 4px; font-size: 13px; }
+  .steps button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
+
+  .pad-wrap { display: flex; gap: 14px; align-items: center; justify-content: center; }
+  .xy-pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); gap: 6px; }
+  .xy-pad button, .z-col button {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .z-col { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .z-col button { width: 64px; height: 64px; }
+  .tool-btn { width: 64px; height: 64px; font-size: 11px; font-weight: 700; padding: 2px; }
+
+  .arrow { width: 22px; height: 22px; fill: currentColor; flex-shrink: 0; }
+  .arrow.arrow-inline { width: 16px; height: 16px; }
+
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .action-grid button { padding: 14px; font-size: 14px; }
+
+  input[type=text] {
+    font: inherit;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    width: 100%;
+  }
+  .inline-form { display: flex; gap: 8px; margin-bottom: 8px; }
+  .inline-form input { flex: 1; }
+  .inline-form button { flex-shrink: 0; }
+
+  ul.list { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow-y: auto; }
+  ul.list li {
+    border-top: 1px solid var(--border);
+    padding: 8px 2px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  ul.list li:first-child { border-top: none; }
+  ul.list .label { font-weight: 600; }
+  ul.list .meta { color: var(--text-dim); font-size: 11px; }
+  .empty { color: var(--text-dim); font-size: 13px; padding: 6px 2px; }
+
+  .rec-banner {
+    background: color-mix(in srgb, var(--warn) 20%, var(--card));
+    border: 1px solid var(--warn);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="row">
+    <h1>Festo Jog</h1>
+    <span class="sub"><span id="conn-dot" class="dot bad"></span><span id="conn-text">connecting</span></span>
+  </div>
+  <div class="sub" id="session-name">&nbsp;</div>
+</header>
+
+<div class="card">
+  <h2>Position - <span id="tool-label">Pipettor (ZP)</span></h2>
+  <div class="coords coords-big" id="world-active">x=0.0  y=0.0  z=0.0</div>
+  <div class="coords coords-small" id="machine-line">X=0.00  Y=0.00  ZP=0.00  ZG=0.00</div>
+</div>
+
+<div class="card">
+  <h2>Step size (mm)</h2>
+  <div class="steps" id="step-buttons"></div>
+</div>
+
+<div class="card">
+  <h2>Jog</h2>
+  <div class="pad-wrap">
+    <div class="xy-pad">
+      <div></div><button data-jog="Y,1"><svg class="arrow" viewBox="0 0 24 24"><polygon points="12,4 20,18 4,18"/></svg></button><div></div>
+      <button data-jog="X,-1"><svg class="arrow" style="transform:rotate(-90deg)" viewBox="0 0 24 24"><polygon points="12,4 20,18 4,18"/></svg></button>
+      <button id="tool-toggle" class="tool-btn">ZP</button>
+      <button data-jog="X,1"><svg class="arrow" style="transform:rotate(90deg)" viewBox="0 0 24 24"><polygon points="12,4 20,18 4,18"/></svg></button>
+      <div></div><button data-jog="Y,-1"><svg class="arrow" style="transform:rotate(180deg)" viewBox="0 0 24 24"><polygon points="12,4 20,18 4,18"/></svg></button><div></div>
+    </div>
+    <div class="z-col">
+      <button data-jog="Z,1">Z <svg class="arrow arrow-inline" viewBox="0 0 24 24"><polygon points="12,4 20,18 4,18"/></svg></button>
+      <button data-jog="Z,-1">Z <svg class="arrow arrow-inline" style="transform:rotate(180deg)" viewBox="0 0 24 24"><polygon points="12,4 20,18 4,18"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Actions</h2>
+  <div class="action-grid">
+    <button id="grip-btn">Grip</button>
+    <button id="release-btn">Release</button>
+    <button id="pickup-btn">Pickup tips</button>
+    <button id="eject-btn">Eject tips</button>
+    <button id="home-btn" class="danger" style="grid-column: 1 / -1;">Home all axes</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Waypoints</h2>
+  <!-- CHANGED 2026-11-08 (user): pick the deck waypoint (log.db layout) instead of typing a label -->
+  <div class="inline-form">
+    <select id="waypoint-name" style="flex:1; min-width:0;"><option value="">loading deck layout...</option></select>
+    <button class="primary" id="save-waypoint">Save</button>
+  </div>
+  <div class="inline-form" id="waypoint-label-wrap" style="display:none;">
+    <input type="text" id="waypoint-label" placeholder="label for a waypoint not in the layout">
+  </div>
+  <div id="waypoint-info" class="meta" style="margin:4px 0;"></div>
+  <div id="waypoint-flags"></div>
+  <ul class="list" id="waypoint-list"><li class="empty">none yet</li></ul>
+</div>
+
+<div class="card">
+  <h2>Multi-step recording</h2>
+  <div id="rec-banner-wrap"></div>
+  <div class="inline-form">
+    <input type="text" id="record-label" placeholder="e.g. pick up tips rack 0">
+    <button class="primary" id="record-toggle">Start</button>
+  </div>
+  <ul class="list" id="recording-list"><li class="empty">none yet</li></ul>
+</div>
+
+<script>
+const STEP_SIZES = [0.25, 1, 5, 10, 25, 50];
+let lastStatus = null;
+let polling = true;
+
+async function api(path, body) {
+  const opts = body !== undefined
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+    : { method: "POST" };
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    const detail = await res.text();
+    alert("Error: " + detail);
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
+function fmt(n) { return Number(n).toFixed(1); }
+
+function render(status) {
+  lastStatus = status;
+  document.getElementById("conn-dot").className = "dot ok";
+  document.getElementById("conn-text").textContent = "connected";
+  document.getElementById("session-name").textContent = "session: " + (status.session_file || "-");
+
+  const tool = status.active_tool;
+  const world = tool === "ZP" ? status.world_pipettor : status.world_gripper;
+  document.getElementById("tool-label").textContent = tool === "ZP" ? "Pipettor (ZP)" : "Gripper (ZG)";
+  document.getElementById("world-active").textContent =
+    `x=${fmt(world.x)}  y=${fmt(world.y)}  z=${fmt(world.z)}`;
+  document.getElementById("machine-line").textContent =
+    `X=${status.machine.X.toFixed(2)}  Y=${status.machine.Y.toFixed(2)}  ZP=${status.machine.ZP.toFixed(2)}  ZG=${status.machine.ZG.toFixed(2)}`;
+  document.getElementById("tool-toggle").textContent = tool;
+
+  document.querySelectorAll(".steps button").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.size) === status.step_size);
+  });
+
+  document.getElementById("grip-btn").classList.toggle("toggled", status.gripper_closed);
+  document.getElementById("release-btn").classList.toggle("toggled", !status.gripper_closed);
+  document.getElementById("pickup-btn").classList.toggle("toggled", status.tips_attached);
+
+  const recWrap = document.getElementById("rec-banner-wrap");
+  const recToggleBtn = document.getElementById("record-toggle");
+  const recLabelInput = document.getElementById("record-label");
+  if (status.recording) {
+    recWrap.innerHTML = `<div class="rec-banner">Recording: <b>${escapeHtml(status.recording.label)}</b></div>`;
+    recToggleBtn.textContent = "Stop";
+    recToggleBtn.classList.add("danger");
+    recLabelInput.disabled = true;
+  } else {
+    recWrap.innerHTML = "";
+    recToggleBtn.textContent = "Start";
+    recToggleBtn.classList.remove("danger");
+    recLabelInput.disabled = false;
+  }
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function refreshStatus() {
+  try {
+    const status = await (await fetch("/api/status")).json();
+    render(status);
+  } catch (e) {
+    document.getElementById("conn-dot").className = "dot bad";
+    document.getElementById("conn-text").textContent = "disconnected";
+  }
+}
+
+async function refreshWaypoints() {
+  const list = document.getElementById("waypoint-list");
+  const waypoints = await (await fetch("/api/waypoints")).json();
+  if (waypoints.length === 0) {
+    list.innerHTML = '<li class="empty">none yet</li>';
+    return;
+  }
+  list.innerHTML = waypoints.slice().reverse().map(w => `
+    <li>
+      <span class="label">${escapeHtml(w.label)}</span>
+      <span class="meta">${w.ts.split("T")[1]} - ${w.active_tool}=${fmt(w.active_tool === "ZP" ? w.world_pipettor.x : w.world_gripper.x)},${fmt(w.active_tool === "ZP" ? w.world_pipettor.y : w.world_gripper.y)}</span>
+    </li>`).join("");
+}
+
+async function refreshRecordings() {
+  const list = document.getElementById("recording-list");
+  const recordings = await (await fetch("/api/recordings")).json();
+  if (recordings.length === 0) {
+    list.innerHTML = '<li class="empty">none yet</li>';
+    return;
+  }
+  list.innerHTML = recordings.slice().reverse().map(r => `
+    <li>
+      <span class="label">${escapeHtml(r.label)}${r.active ? " (active)" : ""}</span>
+      <span class="meta">${r.waypoints.length} waypoint(s) - ${r.event_count} events</span>
+    </li>`).join("");
+}
+
+function buildStepButtons() {
+  const wrap = document.getElementById("step-buttons");
+  wrap.innerHTML = STEP_SIZES.map(s => `<button data-size="${s}">${s}</button>`).join("");
+  wrap.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", async () => {
+      const target = Number(b.dataset.size);
+      const current = lastStatus ? lastStatus.step_size : STEP_SIZES[2];
+      const delta = STEP_SIZES.indexOf(target) - STEP_SIZES.indexOf(current);
+      if (delta !== 0) {
+        const status = await api("/api/step", { delta });
+        render(status);
+      }
+    });
+  });
+}
+
+document.querySelectorAll("[data-jog]").forEach(b => {
+  b.addEventListener("click", async () => {
+    const [axis, direction] = b.dataset.jog.split(",");
+    const status = await api("/api/jog", { axis, direction: Number(direction) });
+    render(status);
+  });
+});
+
+document.getElementById("tool-toggle").addEventListener("click", async () => {
+  const status = await api("/api/tool_toggle");
+  render(status);
+});
+
+document.getElementById("grip-btn").addEventListener("click", async () => render(await api("/api/grip")));
+document.getElementById("release-btn").addEventListener("click", async () => render(await api("/api/release")));
+document.getElementById("pickup-btn").addEventListener("click", async () => render(await api("/api/tips/pickup")));
+document.getElementById("eject-btn").addEventListener("click", async () => render(await api("/api/tips/eject")));
+document.getElementById("home-btn").addEventListener("click", async () => {
+  if (!confirm("Home all axes?")) return;
+  render(await api("/api/home"));
+});
+
+// ADDED 2026-11-08 (user): deck waypoint dropdown, live offset from the layout's value, checks after each save
+let deckPoints = {};
+async function loadDeckWaypoints() {
+  const sel = document.getElementById("waypoint-name");
+  const keep = sel.value;
+  const d = await (await fetch("/api/deck_waypoints")).json();
+  deckPoints = {};
+  const bySite = {};
+  for (const w of d.waypoints) { deckPoints[w.name] = w; (bySite[w.site] = bySite[w.site] || []).push(w); }
+  let html = `<option value="">-- choose a ${escapeHtml(d.layout)} waypoint --</option>`;
+  for (const site of Object.keys(bySite).sort()) {
+    html += `<optgroup label="${escapeHtml(site)}">` + bySite[site].map(w =>
+      `<option value="${escapeHtml(w.name)}">${w.saved_this_session ? "✓ " : ""}${escapeHtml(w.name)}</option>`).join("") + "</optgroup>";
+  }
+  html += `<option value="__other__">other (type a label)</option>`;
+  sel.innerHTML = html;
+  if (keep) sel.value = keep;
+  updateWaypointInfo();
+}
+function updateWaypointInfo() {
+  const name = document.getElementById("waypoint-name").value;
+  document.getElementById("waypoint-label-wrap").style.display = name === "__other__" ? "" : "none";
+  const info = document.getElementById("waypoint-info");
+  const w = deckPoints[name];
+  if (!w) { info.textContent = ""; return; }
+  const m = lastStatus && lastStatus.machine;
+  const f3 = v => v === null || v === undefined ? "-" : Number(v).toFixed(3);
+  let txt = `layout: X ${f3(w.X)} Y ${f3(w.Y)} ZP ${f3(w.ZP)} ZG ${f3(w.ZG)}`;
+  if (m && w.X !== null && w.Y !== null) {
+    const dx = m.X - w.X, dy = m.Y - w.Y;
+    txt += ` | you are ${dx >= 0 ? "+" : ""}${dx.toFixed(3)} / ${dy >= 0 ? "+" : ""}${dy.toFixed(3)} from it`;
+  }
+  info.textContent = txt;
+}
+document.getElementById("waypoint-name").addEventListener("change", updateWaypointInfo);
+setInterval(updateWaypointInfo, 800);
+
+document.getElementById("save-waypoint").addEventListener("click", async () => {
+  // const input = document.getElementById("waypoint-label");  // ORIGINAL: free-text label only
+  // const label = input.value.trim();
+  // if (!label) { input.focus(); return; }
+  // await api("/api/waypoint", { label });
+  // input.value = "";
+  const sel = document.getElementById("waypoint-name");
+  const input = document.getElementById("waypoint-label");
+  let body;
+  if (sel.value === "__other__") {
+    const label = input.value.trim();
+    if (!label) { input.focus(); return; }
+    body = { label };
+  } else if (sel.value) {
+    body = { label: sel.value, name: sel.value };
+  } else { sel.focus(); return; }
+  const ev = await api("/api/waypoint", body);
+  input.value = "";
+  const flags = (ev && ev.flags) || [];
+  document.getElementById("waypoint-flags").innerHTML = flags.map(f =>
+    `<div style="padding:6px; margin:4px 0; border-radius:6px; background:${f.level === "warn" ? "#fde68a" : "#e5e7eb"}; color:#111;">${f.level === "warn" ? "⚠ " : ""}${escapeHtml(f.text)}</div>`).join("");
+  loadDeckWaypoints();
+  refreshWaypoints();
+  refreshRecordings();
+});
+
+document.getElementById("record-toggle").addEventListener("click", async () => {
+  if (lastStatus && lastStatus.recording) {
+    await api("/api/record/stop");
+  } else {
+    const input = document.getElementById("record-label");
+    const label = input.value.trim();
+    if (!label) { input.focus(); return; }
+    await api("/api/record/start", { label });
+    input.value = "";
+  }
+  refreshStatus();
+  refreshRecordings();
+});
+
+document.addEventListener("visibilitychange", () => { polling = !document.hidden; });
+
+buildStepButtons();
+refreshStatus();
+refreshWaypoints();
+refreshRecordings();
+loadDeckWaypoints();   // ADDED 2026-11-08
+setInterval(() => { if (polling) refreshStatus(); }, 800);
+setInterval(() => { if (polling) { refreshWaypoints(); refreshRecordings(); } }, 4000);
+</script>
+
+</body>
+</html>

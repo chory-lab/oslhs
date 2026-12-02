@@ -1,0 +1,87 @@
+# Rig configuration: the Duke OSLHS rig. EXAMPLE: copy this folder for your machine and replace every value marked
+# MEASURE with your own (README, "Calibration"). Paths are relative to this file.
+
+[rig]
+name = "duke"
+# Set to true only after every MEASURE value below and in waypoints.json is your machine's own. Until then the demos
+# refuse to run against real hardware (the simulator still works).
+calibrated = false
+# Festo application gateway hardware config: device IPs, axes, valves, liquid-class timing.
+# MEASURE: device IPs (CMMT-ST drives, VAEM, PGVA, CPX-E), axis limits, liquid-class calibration.
+festo_config = "festo-config.json"
+
+[sim]
+# The same config with every device moved to the simulator's loopback addresses (oslhs-demo-sim uses it).
+festo_config = "festo-config.sim.json"
+
+[gateway]
+# Where Festo's application gateway (application-server) listens.
+host = "127.0.0.1"
+port = 50051
+
+# Machine frame -> PLR deck frame (oslhs.deck.frame.RigFrame):
+#   world x = X + tool.x,  world y = y_flip - Y + tool.y,  world z = z_flip - Z(tool axis) + tool.z
+# MEASURE: the tool offsets depend on how the head was assembled and mounted; they are NOT the same on every Festo
+# machine. Jog the pipettor's channel 1 and then the gripper centre to the same reference point and record both.
+[frame]
+y_flip = 402.1
+z_flip = 223.0
+
+[frame.tools.pipettor]
+axis = "ZP"
+x = 0.25
+y = -2.5
+z = 0.0
+
+[frame.tools.gripper]
+axis = "ZG"
+x = 141.0
+y = -28.25
+z = -78.0
+
+[deck]
+# MEASURE: every waypoint (machine X / Y / ZP / ZG in mm) is jogged on the machine. Either a JSON file ...
+waypoints = "waypoints.json"
+# ... or the jog server's log.db (oslhs.webserver; versioned waypoints per deck layout):
+# log_db = "C:/oslhs-data/log.db"
+# layout = "TB"
+
+# Lid + tips demo (oslhs-demo-lid-tips). Heights are machine Z (mm, larger = lower).
+[demo.lid_tips]
+lid_from = "deep0"          # lid starts on this plate: <site>.cover.grip
+lid_to = "deep1"            # stacked onto this plate: <site>.cover.release, back via <site>.cover.grip_stacked
+tip_site = "tips0"          # picks up <site>.col0.seat
+travel_zp = 1.0             # applied-motion keeps targets 1 mm inside the drive's software limits (ZP min 0)
+travel_zg = 0.0
+z_speed = 60.0              # mm/s
+xy_speed = 150.0            # mm/s
+eject_z_speed = 30.0        # mm/s
+approach_max_zp = 91.5      # MEASURE: lowest ZP above the tip rack before the pickup push
+seated_zp = 96.5            # MEASURE: the pickup must reach at least this ZP, or the tips are not seated
+eject_x_offset = -1.5       # MEASURE: X shift from the seat position for the eject
+eject_zp = 43.5             # MEASURE: ZP for the eject
+pickup_duration_s = 1.0     # fluid-control pickup: duration of each push
+readback_tol = 0.1          # mm; a move whose encoder read-back is further off stops the demo
+
+# Phone jog / waypoint app (oslhs-jog): http://<this machine's LAN IP>:<port>/
+[jog]
+port = 8420
+speed = 100.0               # mm/s for every jog step (the old jog server used 240)
+timeout_s = 5               # a jog step not done in this time is stopped (e.g. against a hard stop)
+step_sizes = [0.25, 1, 5, 10, 25, 50]
+step_index = 2              # start at 5 mm
+pickup_duration_s = 1.0
+sessions = "jog_sessions"   # session logs (.jsonl) and jog.sqlite, relative to this file
+
+# Tip-rack autocalibration (oslhs-autocal): shallow torque probes find each corner column's centre. Head EMPTY.
+[autocal]
+corners = ["tips0.col0", "tips0.col11", "tips1.col0", "tips1.col11"]   # <site>.col0 / col11 of each tip rack
+action = "seat"             # waypoint <corner>.<action> = the head over row A of that column
+hover_zp = 89.5             # MEASURE: X / Y moves happen here, just above the rims (contact starts ~90.2+)
+probe_zp = 91.5             # MEASURE: 2 mm down: deep enough to touch a rim, never a tip collar (rim jam 92.6+)
+probe_speed = 2.0           # mm/s
+dwell_s = 0.4               # hold at probe_zp: resting on a rim reads ~0.045-0.05 N m, clear ~0
+score_lo = 91.2             # score = mean ZP torque while ZP is in score_lo..score_hi
+score_hi = 91.55
+clear_nm = 0.015            # MEASURE: a probe scoring below this passed clear (between the rims)
+lock_shakers = true         # Duke: lock both shaker clamps before the head moves (COM ports in oslhs.config)

@@ -1,0 +1,90 @@
+[project]
+name = "oslhs"
+version = "0.2.0"
+description = "Festo 8-channel pipettor rig tooling: tip-rack autocalibration, gravimetric (scale) calibration, raw pipettor commands, deck/records databases, jog/calibration web server, PLR turbidostat protocol"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "matplotlib",
+    "pyserial",          # BioShake clamps, scale
+    # rig client (flat gRPC server :50051); local checkout of liquid-handling-application-service
+    # "application-services",   install: pip install -e ~/liquid-handling-application-service/festo-application-services
+]
+
+[project.optional-dependencies]
+webserver = ["fastapi", "uvicorn", "pydantic"]
+turbidostat = ["pylabrobot", "hidapi"]    # + agrow_pumps, enclosure-cover (local packages)
+plr = ["pylabrobot", "festo-application-services"]                       # oslhs.deck.plr_deck: the Duke deck as standard PLR resources
+# Festo's control stack: the application gateway (gRPC server + client) and the device libraries it drives. The demos
+# (oslhs.demos) are clients of this gateway.
+gateway = [
+    "festo-dev-application-gateway[server]",
+    "festo-dev-applied-motion",
+    "festo-dev-fluid-control",
+    "festo-dev-gripper",
+    "festo-dev-configurator",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff"]
+
+[project.scripts]
+oslhs-demo-lid-tips = "oslhs.demos.lid_tips:main"
+oslhs-demo-sim = "oslhs.demos.sim:main"
+oslhs-jog = "oslhs.webserver.jog_app:main"
+oslhs-autocal = "oslhs.autocal.gateway_autocal:main"
+oslhs-move-check = "oslhs.demos.move_check:main"
+
+[tool.uv]
+# plr still uses the old Festo client stack, the demos the new gateway stack. Both ship a top-level `configurator`
+# module (festo-configurator vs festo-dev-configurator), so the two extras cannot share an environment: install one
+# or the other. Goes away when olh-pylabrobot's backend moves to the gateway client.
+conflicts = [[{ extra = "plr" }, { extra = "gateway" }]]
+# replace the fork's unresolvable git+ pin of the old client with the pinned source below
+override-dependencies = [
+    "festo-application-services",
+    # The Festo libraries name each other by relative path (../festo-dev-applied-motion); pin every one of them to the
+    # same commits as the sources below so the whole stack runs the same code.
+    "festo-dev-applied-motion @ git+https://github.com/Festo-se/festo-dev-applied-motion@5e1b7ad507d2af4866c108590ea854c1ca2896b7",
+    "festo-dev-fluid-control @ git+https://github.com/chory-lab/festo-dev-fluid-control@ba0de52dbdbdb808b9c519f75d77ae05ef0b1b88",
+    "festo-dev-gripper @ git+https://github.com/Festo-se/festo-dev-gripper@8ad5dfb1df9c612c1f87205bf8f24838db3aa649",
+    "festo-dev-configurator @ git+https://github.com/Festo-se/festo-dev-configurator@003ff2f5e31789ecdf91eae22ac9628a93ef5660",
+    # The old client's festo-pipettor pulls festo-vaem 0.1.0 from a GitLab URL; fluid-control needs >= 0.3. URL pins
+    # apply to every extra, so festo-vaem is overridden for all of them (plr only uses the old *client*, which does
+    # not import vaem; tests/test_plr_deck.py checks it).
+    "festo-vaem>=0.3",
+]
+
+[tool.uv.sources]
+# Every dependency is pinned to a commit. To work on one locally, swap its line for a path source, e.g.
+#   festo-dev-applied-motion = { path = "../festo-dev-applied-motion", editable = true }
+# (and the matching override-dependencies line above).
+
+# olh-pylabrobot (Festo backend, Festo tips), branch feature/stefan-festo-integration
+pylabrobot = { git = "https://github.com/chory-lab/olh-pylabrobot", rev = "c4b748854290847d8bddbcd61fc975922890eadc" }
+# The old Festo gRPC client (plr extra only; private repository), branch feature/duke-modifications
+festo-application-services = { git = "https://github.com/Festo-se/liquid-handling-application-service", subdirectory = "festo-application-services", rev = "f0d84085b15c65bb8f0c5cd1602942ef5afae636" }
+
+# Festo stack, until our fixes are merged upstream: the oslhs/integration branches (every fix branch merged).
+# applied-motion and the gateway carry them on Festo-se; fluid-control on the chory-lab fork (no write access to
+# Festo-se's); gripper needs none of ours (Festo's feature/standalone-config); configurator is Festo's main.
+# The gateway and configurator repositories are internal to Festo-se: installing the gateway extra needs access.
+festo-dev-application-gateway = { git = "https://github.com/Festo-se/festo-dev-application-gateway", rev = "159b32c4d7ff49b3458105d99c348fa127330823" }
+festo-dev-applied-motion = { git = "https://github.com/Festo-se/festo-dev-applied-motion", rev = "5e1b7ad507d2af4866c108590ea854c1ca2896b7" }
+festo-dev-fluid-control = { git = "https://github.com/chory-lab/festo-dev-fluid-control", rev = "ba0de52dbdbdb808b9c519f75d77ae05ef0b1b88" }
+festo-dev-gripper = { git = "https://github.com/Festo-se/festo-dev-gripper", rev = "8ad5dfb1df9c612c1f87205bf8f24838db3aa649" }
+festo-dev-configurator = { git = "https://github.com/Festo-se/festo-dev-configurator", rev = "003ff2f5e31789ecdf91eae22ac9628a93ef5660" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oslhs"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["hardware"]   # tests/hardware: device scripts with their own main(), not pytest tests

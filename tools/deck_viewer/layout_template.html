@@ -1,0 +1,274 @@
+<title>Deck Layout Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: instrument viewer. 3D deck left, layers + checks right; stacks on phones. */
+:root {
+  --bg: #eef0ee; --panel: #f8f9f7; --ink: #1d2320; --muted: #5d6762; --rule: #cfd5d1;
+  --scene: #e4e8e5; --grid: #b9c2bc; --accent: #c2410c; --warn: #b45309; --warn-bg: #fdf3e2;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e3e8e4; --muted: #94a09a; --rule: #2c3430;
+  --scene: #161b18; --grid: #34403a; --accent: #fb923c; --warn: #fbbf24; --warn-bg: #2b2414; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e3e8e4; --muted: #94a09a; --rule: #2c3430;
+  --scene: #161b18; --grid: #34403a; --accent: #fb923c; --warn: #fbbf24; --warn-bg: #2b2414; color-scheme: dark }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--display); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px; box-sizing: border-box; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 12px; }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+.sub { color: var(--muted); font-family: var(--mono); font-size: .78rem; overflow-wrap: anywhere; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+#view { position: relative; height: min(74vh, 800px); min-height: 380px; border: 1px solid var(--rule);
+  background: var(--scene); border-radius: 6px; overflow: hidden; }
+#view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#tip { position: absolute; pointer-events: none; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; font-family: var(--mono); font-size: .72rem;
+  line-height: 1.45; white-space: pre-wrap; max-width: 320px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.hint { position: absolute; left: 10px; bottom: 8px; font-family: var(--mono); font-size: .7rem; color: var(--muted); }
+.views { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+button { font-family: var(--mono); font-size: .72rem; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 5px 9px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+aside { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+h2 { font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+.layers label { display: grid; grid-template-columns: 18px 14px 1fr; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.sw { width: 14px; height: 10px; border-radius: 2px; border: 1px solid var(--rule); }
+.checks { display: flex; flex-direction: column; gap: 8px; }
+.check { background: var(--warn-bg); border-left: 3px solid var(--warn); padding: 7px 9px; border-radius: 3px; font-size: .84rem; line-height: 1.35; overflow-wrap: anywhere; }
+.check b { font-weight: 600; }
+.check code, .mono { font-family: var(--mono); font-size: .74rem; }
+.note { font-size: .82rem; color: var(--muted); line-height: 1.45; margin: 0 0 6px; }
+.axes { font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+</style>
+
+<header>
+  <h1>Deck layout __LAYOUT__</h1>
+  <span class="sub">from SQLite deck_waypoints (deck_layout __LAYOUT__) · world mm at the tool tip · built __BUILT__</span>
+</header>
+
+<div class="wrap">
+  <div id="view">
+    <div class="views">
+      <button id="v-iso" type="button">3D</button>
+      <button id="v-top" type="button">Top</button>
+      <button id="v-front" type="button">Front</button>
+      <button id="v-side" type="button">Side</button>
+    </div>
+    <div id="tip" hidden></div>
+    <div class="hint">drag to orbit · right-drag to pan · scroll to zoom · hover for coordinates</div>
+  </div>
+
+  <aside>
+    <section>
+      <h2>Layers</h2>
+      <div class="layers" id="layers"></div>
+    </section>
+    <section>
+      <h2>Checks</h2>
+      <div class="checks" id="checks"></div>
+    </section>
+    <section>
+      <h2>Reading it</h2>
+      <p class="note">Every box is placed from this layout's waypoints: tip racks from the tip seats, deep-well plates
+        from the pipetting row A, shaker plates and lids from their grip points, the reader from its plate and lid
+        points. Heights come from the PLR labware model; tip rack and shaker heights are approximate.</p>
+      <p class="note">Spheres are the stored waypoints (cyan pipettor nozzle, orange gripper; hollow = derived, never
+        jogged). Small dots are the interpolated columns 1–10. The purple line is the shaker → reader plate carry;
+        the red slabs are the guard's sub-enclosure zones at gripper reach, and the dashed line the reader approach.</p>
+      <p class="axes">X → right · Y → back · Z → up · mm</p>
+    </section>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const DATA = __DATA__;
+
+const KINDS = {
+  tiprack:   { label: "Tip racks", color: "#d97706", opacity: .45 },
+  deep:      { label: "Deep-well plates", color: "#2563eb", opacity: .5 },
+  lid:       { label: "Covers / lids", color: "#94a3b8", opacity: .35 },
+  culture:   { label: "Shaker plates", color: "#16a34a", opacity: .55 },
+  shaker:    { label: "Shakers", color: "#64748b", opacity: .3 },
+  reader:    { label: "Byonoy reader", color: "#7c3aed", opacity: .55 },
+  readerlid: { label: "Byonoy lid on reader", color: "#a78bfa", opacity: .35 },
+  park:      { label: "Byonoy lid park", color: "#a78bfa", opacity: .2 },
+  wpP:       { label: "Waypoints: pipettor", color: "#06b6d4" },
+  wpG:       { label: "Waypoints: gripper", color: "#ea580c" },
+  interp:    { label: "Interpolated columns", color: "#0891b2" },
+  path:      { label: "Shaker → reader carry", color: "#9333ea" },
+  zones:     { label: "Guard zones + approach", color: "#dc2626" },
+};
+
+if (DATA.trace) DATA.trace.steps.forEach(s => {
+  KINDS["tr_" + s.step] = { label: `${DATA.trace.name}: ${s.step}`, color: s.color };
+});
+
+const view = document.getElementById("view");
+const tip = document.getElementById("tip");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 8000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445048, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(300, 900, 500); scene.add(sun);
+
+// world (x right, y back, z up) -> three (x, z, -y)
+const P = (x, y, z) => new THREE.Vector3(x, z, -y);
+const groups = {}; Object.keys(KINDS).forEach(k => { groups[k] = new THREE.Group(); scene.add(groups[k]); });
+const pickables = [];
+
+// bounds of everything drawn
+const B = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z1: 0 };
+const grow = (x, y, z) => { B.x0 = Math.min(B.x0, x); B.x1 = Math.max(B.x1, x); B.y0 = Math.min(B.y0, y);
+  B.y1 = Math.max(B.y1, y); B.z1 = Math.max(B.z1, z); };
+
+DATA.boxes.forEach(b => {
+  const k = KINDS[b.kind];
+  const geo = new THREE.BoxGeometry(b.sx, b.sz, b.sy);
+  const c = P(b.x + b.sx / 2, b.y + b.sy / 2, b.z + b.sz / 2);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+    new THREE.LineDashedMaterial({ color: k.color, dashSize: b.derived ? 4 : 1000, gapSize: b.derived ? 3 : 0 }));
+  edges.computeLineDistances(); edges.position.copy(c); groups[b.kind].add(edges);
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: k.color, transparent: true,
+    opacity: b.derived ? k.opacity * .5 : k.opacity, depthWrite: false }));
+  m.position.copy(c); m.userData = { box: b }; groups[b.kind].add(m); pickables.push(m);
+  grow(b.x, b.y, b.z + b.sz); grow(b.x + b.sx, b.y + b.sy, b.z + b.sz);
+});
+
+const big = new THREE.SphereGeometry(3.6, 18, 12), small = new THREE.SphereGeometry(1.6, 10, 8);
+DATA.waypoints.forEach(w => {
+  const kind = w.small ? "interp" : (w.tool === "ZG" ? "wpG" : "wpP");
+  const m = new THREE.Mesh(w.small ? small : big, new THREE.MeshBasicMaterial({ color: KINDS[kind].color,
+    wireframe: w.status === "derived" }));
+  m.position.copy(P(w.x, w.y, w.z)); m.userData = { wp: w }; groups[kind].add(m); pickables.push(m);
+  if (!w.small) {
+    const stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(w.x, w.y, w.z), P(w.x, w.y, 0)]),
+      new THREE.LineDashedMaterial({ color: KINDS[kind].color, dashSize: 4, gapSize: 4, transparent: true, opacity: .4 }));
+    stem.computeLineDistances(); groups[kind].add(stem);
+  }
+  grow(w.x, w.y, w.z);
+});
+
+DATA.paths.forEach(p => {
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(p.pts.map(q => P(...q))),
+    new THREE.LineBasicMaterial({ color: KINDS.path.color }));
+  groups.path.add(line);
+});
+
+// protocol trace: one line per contiguous step, a dot per move (bigger where a tool is lowered)
+if (DATA.trace) {
+  DATA.trace.segs.forEach(sg => {
+    if (sg.pts.length < 2) return;
+    groups["tr_" + sg.step].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(sg.pts.map(q => P(...q))),
+      new THREE.LineBasicMaterial({ color: KINDS["tr_" + sg.step].color })));
+  });
+  const dDown = new THREE.SphereGeometry(2.4, 10, 8), dUp = new THREE.SphereGeometry(1.1, 8, 6);
+  DATA.trace.pts.forEach(q => {
+    const m = new THREE.Mesh(q.down ? dDown : dUp, new THREE.MeshBasicMaterial({ color: KINDS["tr_" + q.step].color }));
+    m.position.copy(P(q.x, q.y, q.z)); m.userData = { tr: q }; groups["tr_" + q.step].add(m); pickables.push(m);
+    grow(q.x, q.y, q.z);
+  });
+}
+
+const Z = DATA.zones, ymin = B.y0 - 20, ymax = B.y1 + 20;
+const slab = (x0, x1, op) => {
+  const s = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 3, ymax - ymin),
+    new THREE.MeshBasicMaterial({ color: KINDS.zones.color, transparent: true, opacity: op, depthWrite: false }));
+  s.position.copy(P((x0 + x1) / 2, (ymin + ymax) / 2, 1)); groups.zones.add(s);
+};
+if (Z.border) slab(Z.border[0], Z.border[1], .16);
+if (Z.interior != null) slab(Z.interior, Math.max(B.x1 + 20, Z.interior + 40), .07);
+if (Z.approach_y != null) {
+  const x0 = Z.border ? Z.border[1] : B.x1 - 200;
+  const appr = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(x0, Z.approach_y, Z.ceiling_z), P(B.x1 + 20, Z.approach_y, Z.ceiling_z)]),
+    new THREE.LineDashedMaterial({ color: KINDS.zones.color, dashSize: 6, gapSize: 4 }));
+  appr.computeLineDistances(); groups.zones.add(appr);
+}
+
+const cx = (B.x0 + B.x1) / 2, cy = (B.y0 + B.y1) / 2, span = Math.max(B.x1 - B.x0, B.y1 - B.y0);
+let grid;
+function buildGrid() {
+  if (grid) scene.remove(grid);
+  const size = Math.ceil((span + 100) / 50) * 50;
+  grid = new THREE.GridHelper(size, size / 50, css("--grid"), css("--grid"));
+  grid.position.copy(P(cx, cy, 0)); grid.material.transparent = true; grid.material.opacity = .6; scene.add(grid);
+  scene.background = new THREE.Color(css("--scene"));
+}
+buildGrid();
+new MutationObserver(buildGrid).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", buildGrid);
+
+const layersEl = document.getElementById("layers");
+Object.entries(KINDS).forEach(([k, v]) => {
+  if (!groups[k].children.length) return;
+  const lab = document.createElement("label");
+  lab.innerHTML = `<input type="checkbox" checked><span class="sw" style="background:${v.color}"></span><span>${v.label}</span>`;
+  lab.querySelector("input").addEventListener("change", e => { groups[k].visible = e.target.checked; });
+  layersEl.appendChild(lab);
+});
+document.getElementById("checks").innerHTML = DATA.checks.map(c => `<div class="check">${c}</div>`).join("") ||
+  `<p class="note">Nothing to flag.</p>`;
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+const f = v => v == null ? "–" : (+v).toFixed(2);
+renderer.domElement.addEventListener("pointermove", e => {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(pickables.filter(o => o.parent.visible), false);
+  const hit = hits.find(h => h.object.userData.wp || h.object.userData.tr) || hits[0];
+  if (!hit) { tip.hidden = true; return; }
+  const u = hit.object.userData;
+  if (u.tr) {
+    const q = u.tr, m = q.m;
+    tip.textContent = `${DATA.trace.name} move ${q.i}  ${q.phase} / ${q.step}\n${q.plate || ""}  ${q.caller}\n${q.tool === "ZG" ? "gripper" : "pipettor"} tip  ${f(q.x)}, ${f(q.y)}, ${f(q.z)}${q.down ? "  (lowered)" : ""}\nmachine X ${f(m.X)}  Y ${f(m.Y)}  ZP ${f(m.ZP)}  ZG ${f(m.ZG)}${q.down ? "\nover: " + (q.over || "no TB labware") : ""}`;
+  } else if (u.box) {
+    const b = u.box;
+    tip.textContent = `${b.name}${b.derived ? "  (derived)" : ""}\norigin  ${f(b.x)}, ${f(b.y)}, ${f(b.z)}\nsize    ${f(b.sx)} × ${f(b.sy)} × ${f(b.sz)}\n${b.note}`;
+  } else {
+    const w = u.wp, m = w.m;
+    tip.textContent = `${w.label}  [${w.status}]${w.id ? "  id " + w.id : ""}\n${w.tool === "ZG" ? "gripper" : "pipettor"} tip  ${f(w.x)}, ${f(w.y)}, ${f(w.z)}\nmachine X ${f(m.X)}  Y ${f(m.Y)}  ZP ${f(m.ZP)}  ZG ${f(m.ZG)}${w.source ? "\n" + w.source : ""}`;
+  }
+  tip.hidden = false;
+  const x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+  tip.style.left = Math.max(4, Math.min(x, r.width - tip.offsetWidth - 6)) + "px";
+  tip.style.top = Math.max(4, Math.min(y, r.height - tip.offsetHeight - 6)) + "px";
+});
+renderer.domElement.addEventListener("pointerleave", () => { tip.hidden = true; });
+
+const target = P(cx, cy, 60);
+function setView(kind) {
+  controls.target.copy(target);
+  const d = span * 1.25;
+  if (kind === "top") camera.position.copy(P(cx, cy - 1, d * 1.15));
+  else if (kind === "front") camera.position.copy(P(cx, cy - d * 1.1, 110));
+  else if (kind === "side") camera.position.copy(P(cx + d * 1.1, cy, 110));
+  else camera.position.copy(P(cx - d * .45, cy - d * .8, d * .75));
+  controls.update();
+}
+["iso", "top", "front", "side"].forEach(k => document.getElementById("v-" + k).onclick = () => setView(k));
+setView("iso");
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(view); resize();
+(function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+</script>

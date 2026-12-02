@@ -1,0 +1,29 @@
+__pycache__/
+*.pyc
+.venv/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.out
+*.err
+*.log
+tools/deck_viewer/out/
+report/figures/out/*.svg
+
+# run output (demos, simulator, jog app sessions)
+runs/
+demo/runs/
+jog_sessions/
+
+# kept local, not published (2026-12-01): Festo-internal porting notes, the rig-results report, old sandbox
+# history, and leftovers of the old flat-server stack
+docs/porting/
+docs/history/
+docs/byonoy_reader_reliability.md
+report/
+demo/
+gateway/stack/
+gateway/festo_configs/run_flat_server_sim.py
+.claude/
+*.bak*

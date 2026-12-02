@@ -1,0 +1,64 @@
+{
+ "source": "resazurin validation 2026-11-13 (test plate 2026-11-13 vs hand-pipetted benchmark plate 2026-11-13); per reader row delivered/target = least-squares slope through 0 over 60,80,100,140,160,180,200 uL; factor = 1/that",
+ "mapping": "CORRECTED 2026-11-13 16:27: the plate sits 180 deg turned in the reader (reader col 1 = plate col 12, reader row A = plate row H); user: plate row H = ch1 -> reader row A = ch1 (reader row index i -> ch i+1). The first version (16:0x) had reader row A = ch8 and is kept as *.WRONG-MAPPING-row-A-ch8.json",
+ "model": "M2 refit (log.db id 1)",
+ "script": "resazurin_volumes_2026_11_13.py + this file; use: resazurin_photometric_run.py --otcal-result <this file>",
+ "best": {
+  "1": {
+   "factor": 1.0,
+   "reader_row": "A",
+   "plate_row": "H",
+   "delivered_over_target": 0.212,
+   "note": "fault: not corrected (needs hardware check)"
+  },
+  "2": {
+   "factor": 1.0,
+   "reader_row": "B",
+   "plate_row": "G",
+   "delivered_over_target": 0.473,
+   "note": "fault: not corrected (needs hardware check)"
+  },
+  "3": {
+   "factor": 0.912,
+   "reader_row": "C",
+   "plate_row": "F",
+   "delivered_over_target": 1.096,
+   "note": "corrected"
+  },
+  "4": {
+   "factor": 1.0,
+   "reader_row": "D",
+   "plate_row": "E",
+   "delivered_over_target": 0.104,
+   "note": "fault: not corrected (needs hardware check)"
+  },
+  "5": {
+   "factor": 0.938,
+   "reader_row": "E",
+   "plate_row": "D",
+   "delivered_over_target": 1.066,
+   "note": "corrected"
+  },
+  "6": {
+   "factor": 0.824,
+   "reader_row": "F",
+   "plate_row": "C",
+   "delivered_over_target": 1.213,
+   "note": "corrected"
+  },
+  "7": {
+   "factor": 0.907,
+   "reader_row": "G",
+   "plate_row": "B",
+   "delivered_over_target": 1.102,
+   "note": "corrected"
+  },
+  "8": {
+   "factor": 0.85,
+   "reader_row": "H",
+   "plate_row": "A",
+   "delivered_over_target": 1.176,
+   "note": "corrected"
+  }
+ }
+}

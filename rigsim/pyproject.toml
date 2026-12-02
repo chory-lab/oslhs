@@ -1,0 +1,44 @@
+[project]
+name = "oslhs-rigsim"
+version = "0.1.0"
+description = "Modbus TCP stand-ins for the OSLHS rig (CMMT-ST drives, VAEM valves, PGVA pressure) that trace every packet, for testing the old and new control stacks without hardware"
+requires-python = ">=3.11"
+dependencies = [
+    # Only for the exact telegram 111 byte layout and the PNU table/types; the simulator never
+    # opens a connection with it. The byte layout is identical in 0.15.0 and 1.0.x.
+    "festo-edcon==1.0.3",
+]
+
+[project.scripts]
+rigsim = "rigsim.cli:main"
+
+[dependency-groups]
+dev = [
+    "festo-cpx-io==0.11.2",
+    "festo-dev-gripper",
+    "festo-pgva==0.2.1",
+    "festo-vaem==0.3.0",
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rigsim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.uv]
+# festo-dev-gripper names festo-dev-configurator by relative path; pin it (same commit as oslhs)
+override-dependencies = [
+    "festo-dev-configurator @ git+https://github.com/Festo-se/festo-dev-configurator@003ff2f5e31789ecdf91eae22ac9628a93ef5660",
+]
+
+[tool.uv.sources]
+festo-dev-gripper = { git = "https://github.com/Festo-se/festo-dev-gripper", rev = "8ad5dfb1df9c612c1f87205bf8f24838db3aa649" }
