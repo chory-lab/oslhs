@@ -5,6 +5,59 @@ The demos drive the robot through Festo's application gateway (`festo-dev-applic
 libraries (`festo-dev-applied-motion`, `-fluid-control`, `-gripper`, `-configurator`). Everything is declared in uv,
 and every machine-specific value lives in one configuration folder per machine.
 
+# Quick start — mobile app robot control
+
+**Requirements:** Git, uv, access to the Festo dependency repositories, and a configured Festo robot.
+
+No shakers, plate reader, enclosure-cover accessory, pumps, scale or camera are required.
+
+### 1. Install
+
+```sh
+git clone https://github.com/chory-lab/oslhs
+cd oslhs
+uv sync --extra gateway --extra webserver
+```
+
+### 2. Configure your robot
+
+Copy `examples/duke/` to a new folder called `my-rig`.
+
+In `my-rig/festo-config.json`, configure your robot's device IP addresses and axis limits.
+
+In `my-rig/rig.toml`, configure the gateway address and set `lock_shakers = false` under `[autocal]` if your machine has no shakers.
+
+Do not use the Duke machine's measured tool offsets or deck waypoints for physical moves.
+
+### 3. Start the robot gateway
+
+In a terminal:
+
+```sh
+uv run --extra gateway --extra webserver application-server --config my-rig/festo-config.json --gantry-name gantry --pipettor-name pipettor --gripper-name gripper --port 50051
+```
+
+### 4. Start the mobile app
+
+In a second terminal:
+
+```sh
+uv run --extra gateway --extra webserver oslhs-jog --rig my-rig/rig.toml
+```
+
+Open the URL printed in the terminal on your phone. Your phone and computer must be on the same network.
+
+Ensure the robot is referenced, its diagnostics report that the axes are ready, and the deck is clear before jogging. Use a trusted laboratory network: the app has no authentication.
+
+### Try without a robot
+
+To launch the same interface against a simulated robot:
+
+```sh
+uv run --extra gateway --extra webserver oslhs-demo-sim jog
+```
+
+
 | Command | What it does |
 |---|---|
 | `oslhs-demo-sim lid-tips` | the lid + tips demo end to end on a simulated robot: no hardware needed |
