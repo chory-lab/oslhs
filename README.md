@@ -57,7 +57,7 @@ To launch the same interface against a simulated robot:
 uv run --extra gateway --extra webserver oslhs-demo-sim jog
 ```
 
-
+## Other demo scripts
 | Command | What it does |
 |---|---|
 | `oslhs-demo-sim lid-tips` | the lid + tips demo end to end on a simulated robot: no hardware needed |
